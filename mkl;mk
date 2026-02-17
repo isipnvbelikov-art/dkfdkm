@@ -1,0 +1,104 @@
+function createExpenseTracker() {
+    let expenses = [];
+
+    return {
+        getExpenses() {
+            return expenses;
+        },
+
+        addExpense(title, amount, category) {
+            if (!title || typeof amount !== 'number' || amount <= 0 || !category) {
+                console.log("Ошибка ввода");
+                return;
+            }
+            
+            expenses.push({
+                id: 2342423,
+                title: title,
+                amount: amount,
+                category: category
+            });
+        },
+
+        printAllExpenses() {
+            console.log("Все расходы");
+            expenses.forEach(exp => {
+                console.log(`${exp.title} | ${exp.amount}руб | ${exp.category}`);
+            });
+        },
+
+        getTotalAmount() {
+            let total = 0;
+            for (let i = 0; i < expenses.length; i++) {
+                total = total + expenses[i].amount;
+            }
+            console.log(`Всего потрачено ${total} рублей`);
+            return total;
+        },
+
+        getExpensesByCategory(category) {
+            const filtered = expenses.filter(exp => exp.category === category);
+            const total = filtered.reduce((sum, exp) => sum + exp.amount, 0);
+            console.log(`Категория "${category}": ${filtered.length} расходов на ${total}руб`);
+            return filtered;
+        },
+
+        findExpenseByTitle(searchString) {
+            const found = expenses.find(exp =>
+                exp.title.toLowerCase().includes(searchString.toLowerCase())
+            );
+            
+            if (found) {
+                console.log("Найден расход:", found);
+                this.addExpense("Дополнительный расход", 200, "Прочее");
+                console.log("Добавлен дополнительный расход");
+            } else {
+                console.log("Расход не найден");
+            }
+            
+            return found;
+        },
+
+        setExpenses(newExpenses) {
+            if (Array.isArray(newExpenses)) {
+                expenses = newExpenses;
+            }
+        },
+
+        deleteExpenseById(id) {
+            const index = expenses.findIndex(exp => exp.id === id);
+            if (index !== -1) {
+                expenses.splice(index, 1);
+                console.log(`Расход с ID ${id} удален`);
+            }
+        },
+
+        getCategoryStats() {
+            const stats = {};
+            expenses.forEach(exp => {
+                stats[exp.category] = (stats[exp.category] || 0) + exp.amount;
+            });
+            
+            console.log("Статистика по категориям:");
+            for (let cat in stats) {
+                console.log(`${cat}: ${stats[cat]}руб`);
+            }
+            return stats;
+        }
+    };
+}
+
+const expenseTracker = createExpenseTracker();
+
+expenseTracker.addExpense("Кофе", 150, "Еда");
+expenseTracker.addExpense("Обед", 350, "Еда");
+expenseTracker.addExpense("Такси", 300, "Транспорт");
+expenseTracker.addExpense("Кино", 500, "Развлечения");
+expenseTracker.addExpense("Метро", 65, "Транспорт");
+
+expenseTracker.printAllExpenses();
+expenseTracker.getTotalAmount();
+expenseTracker.getExpensesByCategory("Транспорт");
+expenseTracker.findExpenseByTitle("Кофе");
+expenseTracker.deleteExpenseById(expenseTracker.getExpenses()[0].id);
+expenseTracker.getCategoryStats();
